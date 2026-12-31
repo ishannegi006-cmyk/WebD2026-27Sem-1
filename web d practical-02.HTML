@@ -1,0 +1,1002 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Royal Portfolio Atelier — Portfolio Builder</title>
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;500;600;700&display=swap" rel="stylesheet" />
+  <style>
+    :root {
+      --ui-bg: #14171f;
+      --ui-panel: #1b202b;
+      --ui-surface: #232a38;
+      --ui-border: #323b4e;
+      --ui-text: #eef1f7;
+      --ui-muted: #9aa4b8;
+      --ui-gold: #c9a24b;
+      --ui-gold-hover: #dfba64;
+      --ui-danger: #c44545;
+      --radius: 10px;
+      --shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
+    }
+
+    * {
+      box-sizing: border-box;
+      margin: 0;
+      padding: 0;
+    }
+
+    body {
+      font-family: "Inter", system-ui, sans-serif;
+      background-color: var(--ui-bg);
+      color: var(--ui-text);
+      height: 100vh;
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    /* Top Header */
+    .topbar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 12px 20px;
+      background-color: var(--ui-panel);
+      border-bottom: 1px solid var(--ui-border);
+      box-shadow: var(--shadow);
+      z-index: 10;
+    }
+
+    .brand {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .brand-crest {
+      width: 34px;
+      height: 34px;
+      border-radius: 50% 50% 6px 6px;
+      border: 1.5px solid var(--ui-gold);
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: "Cinzel", serif;
+      font-weight: 700;
+      color: var(--ui-gold);
+      background: rgba(201, 162, 75, 0.08);
+    }
+
+    .brand h1 {
+      font-family: "Cinzel", serif;
+      font-size: 1rem;
+      letter-spacing: 0.06em;
+      color: var(--ui-text);
+    }
+
+    .brand span {
+      display: block;
+      font-size: 0.72rem;
+      color: var(--ui-muted);
+    }
+
+    .topbar-actions {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn {
+      font-family: "Inter", sans-serif;
+      font-size: 0.84rem;
+      font-weight: 600;
+      padding: 8px 14px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border);
+      background-color: var(--ui-surface);
+      color: var(--ui-text);
+      cursor: pointer;
+      transition: all 0.2s ease;
+    }
+
+    .btn:hover {
+      border-color: var(--ui-gold);
+      color: var(--ui-gold);
+    }
+
+    .btn-primary {
+      background-color: var(--ui-gold);
+      color: #14171f;
+      border-color: var(--ui-gold);
+    }
+
+    .btn-primary:hover {
+      background-color: var(--ui-gold-hover);
+      color: #14171f;
+    }
+
+    .btn-danger {
+      background-color: transparent;
+      border-color: rgba(196, 69, 69, 0.5);
+      color: #ef8a8a;
+      padding: 5px 9px;
+      font-size: 0.76rem;
+    }
+
+    .btn-danger:hover {
+      background-color: rgba(196, 69, 69, 0.2);
+      border-color: var(--ui-danger);
+    }
+
+    /* Main Split Workspace */
+    .workspace {
+      display: flex;
+      flex: 1;
+      overflow: hidden;
+    }
+
+    /* Left Editor Panel */
+    .editor-panel {
+      width: 410px;
+      min-width: 340px;
+      max-width: 48vw;
+      background-color: var(--ui-panel);
+      border-right: 1px solid var(--ui-border);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    .tabs {
+      display: flex;
+      border-bottom: 1px solid var(--ui-border);
+      background-color: var(--ui-bg);
+    }
+
+    .tab-btn {
+      flex: 1;
+      padding: 12px 6px;
+      font-size: 0.78rem;
+      font-weight: 600;
+      text-align: center;
+      color: var(--ui-muted);
+      background: transparent;
+      border: none;
+      border-bottom: 2px solid transparent;
+      cursor: pointer;
+      transition: color 0.2s, border-color 0.2s;
+    }
+
+    .tab-btn:hover {
+      color: var(--ui-text);
+    }
+
+    .tab-btn.active {
+      color: var(--ui-gold);
+      border-bottom-color: var(--ui-gold);
+      background-color: var(--ui-panel);
+    }
+
+    .tab-content {
+      flex: 1;
+      overflow-y: auto;
+      padding: 18px;
+      display: none;
+    }
+
+    .tab-content.active {
+      display: block;
+    }
+
+    .field {
+      margin-bottom: 14px;
+    }
+
+    .field label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--ui-muted);
+      margin-bottom: 6px;
+    }
+
+    .field input[type="text"],
+    .field input[type="email"],
+    .field input[type="url"],
+    .field textarea {
+      width: 100%;
+      padding: 9px 11px;
+      border-radius: 7px;
+      border: 1px solid var(--ui-border);
+      background-color: var(--ui-bg);
+      color: var(--ui-text);
+      font-family: inherit;
+      font-size: 0.85rem;
+      transition: border-color 0.2s;
+    }
+
+    .field input:focus,
+    .field textarea:focus {
+      outline: none;
+      border-color: var(--ui-gold);
+    }
+
+    .field textarea {
+      min-height: 78px;
+      resize: vertical;
+      line-height: 1.45;
+    }
+
+    .inline-add {
+      display: flex;
+      gap: 8px;
+    }
+
+    .chip-list {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 8px;
+      margin-top: 10px;
+    }
+
+    .chip {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background-color: var(--ui-surface);
+      border: 1px solid var(--ui-border);
+      font-size: 0.78rem;
+    }
+
+    .chip button {
+      background: none;
+      border: none;
+      color: var(--ui-muted);
+      cursor: pointer;
+      font-size: 0.9rem;
+      line-height: 1;
+    }
+
+    .chip button:hover {
+      color: #ef8a8a;
+    }
+
+    .card-editor {
+      background-color: var(--ui-bg);
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius);
+      padding: 12px;
+      margin-bottom: 12px;
+    }
+
+    .card-editor-head {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 8px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      color: var(--ui-gold);
+    }
+
+    /* Theme Picker */
+    .theme-grid {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .theme-option {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 12px;
+      border-radius: var(--radius);
+      border: 1.5px solid var(--ui-border);
+      background-color: var(--ui-bg);
+      cursor: pointer;
+      transition: border-color 0.2s, transform 0.15s;
+    }
+
+    .theme-option:hover {
+      border-color: var(--ui-gold);
+    }
+
+    .theme-option.selected {
+      border-color: var(--ui-gold);
+      background-color: rgba(201, 162, 75, 0.08);
+    }
+
+    .swatches {
+      display: flex;
+      gap: 4px;
+    }
+
+    .swatch {
+      width: 18px;
+      height: 18px;
+      border-radius: 4px;
+      border: 1px solid rgba(255, 255, 255, 0.2);
+    }
+
+    /* Right Preview Panel */
+    .preview-panel {
+      flex: 1;
+      display: flex;
+      flex-direction: column;
+      background-color: #0e1016;
+      padding: 14px;
+      overflow: hidden;
+    }
+
+    .preview-bar {
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 8px;
+      font-size: 0.78rem;
+      color: var(--ui-muted);
+    }
+
+    .preview-frame {
+      flex: 1;
+      width: 100%;
+      border: 1px solid var(--ui-border);
+      border-radius: var(--radius);
+      background-color: #ffffff;
+      box-shadow: var(--shadow);
+    }
+
+    @media (max-width: 860px) {
+      .workspace {
+        flex-direction: column;
+      }
+      .editor-panel {
+        width: 100%;
+        max-width: 100%;
+        height: 48%;
+        border-right: none;
+        border-bottom: 1px solid var(--ui-border);
+      }
+      .preview-panel {
+        height: 52%;
+      }
+    }
+  </style>
+</head>
+<body>
+  <header class="topbar">
+    <div class="brand">
+      <div class="brand-crest">R</div>
+      <div>
+        <h1>Royal Portfolio Atelier</h1>
+        <span>Live Portfolio Builder &amp; HTML Exporter</span>
+      </div>
+    </div>
+    <div class="topbar-actions">
+      <button class="btn" id="resetBtn">Reset Demo</button>
+      <button class="btn btn-primary" id="downloadBtn">Download Portfolio (HTML)</button>
+    </div>
+  </header>
+
+  <main class="workspace">
+    <!-- Left Editor -->
+    <aside class="editor-panel">
+      <nav class="tabs">
+        <button class="tab-btn active" data-tab="personal">Personal</button>
+        <button class="tab-btn" data-tab="about">About &amp; Skills</button>
+        <button class="tab-btn" data-tab="projects">Projects</button>
+        <button class="tab-btn" data-tab="theme">Theme</button>
+      </nav>
+
+      <!-- Personal Tab -->
+      <section class="tab-content active" id="tab-personal">
+        <div class="field">
+          <label for="fullName">Full Name</label>
+          <input type="text" id="fullName" />
+        </div>
+        <div class="field">
+          <label for="tagline">Title / Tagline</label>
+          <input type="text" id="tagline" />
+        </div>
+        <div class="field">
+          <label for="location">Location</label>
+          <input type="text" id="location" />
+        </div>
+        <div class="field">
+          <label for="email">Email Address</label>
+          <input type="email" id="email" />
+        </div>
+        <div class="field">
+          <label for="photoUrl">Portrait URL (optional)</label>
+          <input type="url" id="photoUrl" placeholder="https://example.com/photo.jpg" />
+        </div>
+        <div class="field">
+          <label for="photoUpload">Or Upload Local Portrait</label>
+          <input type="file" id="photoUpload" accept="image/*" />
+        </div>
+      </section>
+
+      <!-- About & Skills Tab -->
+      <section class="tab-content" id="tab-about">
+        <div class="field">
+          <label for="bio">About / Biography</label>
+          <textarea id="bio"></textarea>
+        </div>
+        <div class="field">
+          <label for="skillInput">Add a Skill</label>
+          <div class="inline-add">
+            <input type="text" id="skillInput" placeholder="e.g., C++, HTML & CSS, UI Design" />
+            <button class="btn btn-primary" id="addSkillBtn">Add</button>
+          </div>
+          <div class="chip-list" id="skillList"></div>
+        </div>
+      </section>
+
+      <!-- Projects Tab -->
+      <section class="tab-content" id="tab-projects">
+        <div id="projectList"></div>
+        <button class="btn btn-primary" id="addProjectBtn" style="width: 100%; margin-top: 6px;">+ Add Project</button>
+      </section>
+
+      <!-- Theme Tab -->
+      <section class="tab-content" id="tab-theme">
+        <div class="field">
+          <label>Select Portfolio Aesthetic</label>
+          <div class="theme-grid">
+            <div class="theme-option selected" data-theme="oxford">
+              <div class="swatches">
+                <span class="swatch" style="background:#f7f1e3;"></span>
+                <span class="swatch" style="background:#132038;"></span>
+                <span class="swatch" style="background:#6e1e2b;"></span>
+                <span class="swatch" style="background:#b8923a;"></span>
+              </div>
+              <div>
+                <strong>Royal Oxford</strong>
+                <div style="font-size:0.75rem;color:#9aa4b8;">Parchment, navy, burgundy, gold &amp; Gothic arches</div>
+              </div>
+            </div>
+
+            <div class="theme-option" data-theme="minimal">
+              <div class="swatches">
+                <span class="swatch" style="background:#f8fafc;"></span>
+                <span class="swatch" style="background:#0f172a;"></span>
+                <span class="swatch" style="background:#2563eb;"></span>
+              </div>
+              <div>
+                <strong>Modern Minimalist</strong>
+                <div style="font-size:0.75rem;color:#9aa4b8;">Crisp slate, clean sans-serif &amp; cobalt accents</div>
+              </div>
+            </div>
+
+            <div class="theme-option" data-theme="dark-academia">
+              <div class="swatches">
+                <span class="swatch" style="background:#181410;"></span>
+                <span class="swatch" style="background:#241d17;"></span>
+                <span class="swatch" style="background:#c5a059;"></span>
+              </div>
+              <div>
+                <strong>Dark Academia</strong>
+                <div style="font-size:0.75rem;color:#9aa4b8;">Candlelit espresso, antique brass &amp; classical serif</div>
+              </div>
+            </div>
+          </div>
+        </div>
+      </section>
+    </aside>
+
+    <!-- Right Live Preview -->
+    <section class="preview-panel">
+      <div class="preview-bar">
+        <span>Live Preview</span>
+        <span id="activeThemeLabel">Theme: Royal Oxford</span>
+      </div>
+      <iframe id="previewFrame" class="preview-frame" title="Live Portfolio Preview"></iframe>
+    </section>
+  </main>
+
+  <script>
+    const defaultState = {
+      theme: "oxford",
+      fullName: "Ishan Negi",
+      tagline: "Engineering Student & Creative Developer",
+      location: "Ghaziabad, India",
+      email: "hello@example.com",
+      photo: "",
+      bio: "First-year B.Tech engineering student passionate about classical aesthetics, clean code, and building thoughtful web experiences. I blend analytical problem-solving with an appreciation for timeless design.",
+      skills: ["HTML5 & CSS3", "C++", "Python", "Linear Algebra", "UI Design"],
+      projects: [
+        {
+          title: "Oxford Royal Portfolio",
+          description: "A single-file portfolio inspired by Bodleian parchment tones, Gothic pointed arches, and antique gold typography.",
+          link: "#"
+        },
+        {
+          title: "Circuit Analysis Study Notes",
+          description: "Visual step-by-step diagrams and lab verification sheets covering Superposition Theorem and P-N junction biasing.",
+          link: "#"
+        }
+      ]
+    };
+
+    let state = structuredClone(defaultState);
+
+    const els = {
+      fullName: document.getElementById("fullName"),
+      tagline: document.getElementById("tagline"),
+      location: document.getElementById("location"),
+      email: document.getElementById("email"),
+      photoUrl: document.getElementById("photoUrl"),
+      photoUpload: document.getElementById("photoUpload"),
+      bio: document.getElementById("bio"),
+      skillInput: document.getElementById("skillInput"),
+      addSkillBtn: document.getElementById("addSkillBtn"),
+      skillList: document.getElementById("skillList"),
+      projectList: document.getElementById("projectList"),
+      addProjectBtn: document.getElementById("addProjectBtn"),
+      previewFrame: document.getElementById("previewFrame"),
+      activeThemeLabel: document.getElementById("activeThemeLabel"),
+      downloadBtn: document.getElementById("downloadBtn"),
+      resetBtn: document.getElementById("resetBtn")
+    };
+
+    function escapeHtml(str) {
+      return String(str)
+        .replace(/&/g, "&amp;")
+        .replace(/</g, "&lt;")
+        .replace(/>/g, "&gt;")
+        .replace(/"/g, "&quot;");
+    }
+
+    function generatePortfolioHTML(data) {
+      const themes = {
+        oxford: {
+          bg: "#f7f1e3",
+          surface: "#fffaf0",
+          text: "#1e1a16",
+          primary: "#132038",
+          accent: "#6e1e2b",
+          gold: "#b8923a",
+          muted: "#5c5346",
+          headingFont: "'Cinzel', Georgia, serif",
+          bodyFont: "'Cormorant Garamond', Georgia, serif",
+          scriptFont: "'Great Vibes', cursive",
+          radius: "28px 28px 6px 6px"
+        },
+        minimal: {
+          bg: "#f8fafc",
+          surface: "#ffffff",
+          text: "#0f172a",
+          primary: "#0f172a",
+          accent: "#2563eb",
+          gold: "#2563eb",
+          muted: "#475569",
+          headingFont: "'Inter', system-ui, sans-serif",
+          bodyFont: "'Inter', system-ui, sans-serif",
+          scriptFont: "'Inter', system-ui, sans-serif",
+          radius: "12px"
+        },
+        "dark-academia": {
+          bg: "#181410",
+          surface: "#241d17",
+          text: "#ede3d2",
+          primary: "#c5a059",
+          accent: "#8f3d2e",
+          gold: "#c5a059",
+          muted: "#b5a790",
+          headingFont: "'Cinzel', Georgia, serif",
+          bodyFont: "'Cormorant Garamond', Georgia, serif",
+          scriptFont: "'Great Vibes', cursive",
+          radius: "22px 22px 6px 6px"
+        }
+      };
+
+      const t = themes[data.theme] || themes.oxford;
+      const initials = (data.fullName || "P")
+        .split(" ")
+        .map((n) => n[0])
+        .join("")
+        .slice(0, 2)
+        .toUpperCase();
+
+      const skillsHtml = data.skills
+        .map((s) => `<span class="skill">${escapeHtml(s)}</span>`)
+        .join("");
+
+      const projectsHtml = data.projects
+        .map(
+          (p) => `
+          <article class="card">
+            <h3>${escapeHtml(p.title)}</h3>
+            <p>${escapeHtml(p.description)}</p>
+            <a class="royal-btn" href="${escapeHtml(p.link || "#")}" target="_blank" rel="noopener">View Work</a>
+          </article>`
+        )
+        .join("");
+
+      const avatarHtml = data.photo
+        ? `<img class="avatar" src="${escapeHtml(data.photo)}" alt="${escapeHtml(data.fullName)}" />`
+        : `<div class="avatar avatar-fallback">${escapeHtml(initials)}</div>`;
+
+      return `<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>${escapeHtml(data.fullName)} — Portfolio</title>
+  <link href="https://fonts.googleapis.com/css2?family=Cinzel:wght@600;700&family=Cormorant+Garamond:ital,wght@0,400;0,600;1,400&family=Great+Vibes&family=Inter:wght@400;600;700&display=swap" rel="stylesheet" />
+  <style>
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+    body {
+      background-color: ${t.bg};
+      color: ${t.text};
+      font-family: ${t.bodyFont};
+      font-size: 18px;
+      line-height: 1.65;
+      text-align: center;
+    }
+    header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      padding: 18px 8%;
+      border-bottom: 2px solid ${t.gold};
+      background-color: ${t.surface};
+      box-shadow: 0 4px 16px rgba(0,0,0,0.08);
+    }
+    .logo {
+      font-family: ${t.scriptFont};
+      font-size: 1.9rem;
+      color: ${t.primary};
+    }
+    nav a {
+      text-decoration: none;
+      color: ${t.text};
+      font-family: ${t.headingFont};
+      font-size: 0.9rem;
+      letter-spacing: 0.08em;
+      margin-left: 22px;
+      padding-bottom: 4px;
+      border-bottom: 2px solid transparent;
+      transition: color 0.25s, border-color 0.25s;
+    }
+    nav a:hover {
+      color: ${t.accent};
+      border-bottom-color: ${t.gold};
+    }
+    .hero {
+      padding: 64px 8% 48px;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 14px;
+    }
+    .avatar {
+      width: 132px;
+      height: 132px;
+      object-fit: cover;
+      border-radius: 50% 50% 10px 10px;
+      border: 3px double ${t.gold};
+      box-shadow: 0 10px 24px rgba(0,0,0,0.18);
+    }
+    .avatar-fallback {
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      font-family: ${t.headingFont};
+      font-size: 2.2rem;
+      color: ${t.gold};
+      background-color: ${t.surface};
+    }
+    h1 {
+      font-family: ${t.headingFont};
+      font-size: 2.6rem;
+      color: ${t.primary};
+      letter-spacing: 0.06em;
+    }
+    .tagline {
+      font-family: ${t.scriptFont};
+      font-size: 1.8rem;
+      color: ${t.accent};
+    }
+    .location {
+      font-size: 0.95rem;
+      color: ${t.muted};
+      letter-spacing: 0.05em;
+    }
+    section {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 42px 24px;
+    }
+    h2 {
+      font-family: ${t.headingFont};
+      font-size: 1.6rem;
+      color: ${t.primary};
+      margin-bottom: 18px;
+      letter-spacing: 0.08em;
+    }
+    .bio {
+      max-width: 680px;
+      margin: 0 auto 24px;
+      color: ${t.muted};
+    }
+    .skills {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 10px;
+    }
+    .skill {
+      padding: 6px 16px;
+      border: 1px solid ${t.gold};
+      border-radius: 999px;
+      background-color: ${t.surface};
+      font-family: ${t.headingFont};
+      font-size: 0.8rem;
+      letter-spacing: 0.05em;
+    }
+    .grid {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: center;
+      gap: 24px;
+    }
+    .card {
+      width: 290px;
+      padding: 26px 22px;
+      background-color: ${t.surface};
+      border: 2px solid ${t.gold};
+      border-radius: ${t.radius};
+      box-shadow: 0 8px 22px rgba(0,0,0,0.1);
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 12px;
+    }
+    .card h3 {
+      font-family: ${t.headingFont};
+      color: ${t.primary};
+      font-size: 1.15rem;
+    }
+    .card p {
+      font-size: 0.96rem;
+      color: ${t.muted};
+    }
+    .royal-btn {
+      display: inline-block;
+      margin-top: 8px;
+      padding: 8px 20px;
+      text-decoration: none;
+      font-family: ${t.headingFont};
+      font-size: 0.82rem;
+      letter-spacing: 0.08em;
+      color: ${t.surface};
+      background-color: ${t.accent};
+      border: 1.5px solid ${t.gold};
+      border-radius: 4px;
+      transition: transform 0.2s, opacity 0.2s;
+    }
+    .royal-btn:hover {
+      transform: translateY(-2px);
+      opacity: 0.92;
+    }
+    footer {
+      padding: 28px 16px;
+      border-top: 1px solid ${t.gold};
+      font-size: 0.9rem;
+      color: ${t.muted};
+    }
+  </style>
+</head>
+<body>
+  <header>
+    <div class="logo">${escapeHtml(data.fullName)}</div>
+    <nav>
+      <a href="#about">About</a>
+      <a href="#projects">Projects</a>
+      <a href="#contact">Contact</a>
+    </nav>
+  </header>
+
+  <div class="hero">
+    ${avatarHtml}
+    <h1>${escapeHtml(data.fullName)}</h1>
+    <div class="tagline">${escapeHtml(data.tagline)}</div>
+    <div class="location">${escapeHtml(data.location)}</div>
+  </div>
+
+  <section id="about">
+    <h2>About &amp; Disciplines</h2>
+    <p class="bio">${escapeHtml(data.bio)}</p>
+    <div class="skills">${skillsHtml}</div>
+  </section>
+
+  <section id="projects">
+    <h2>Selected Works</h2>
+    <div class="grid">${projectsHtml}</div>
+  </section>
+
+  <footer id="contact">
+    <p>Inquiries: <a href="mailto:${escapeHtml(data.email)}" style="color: ${t.accent};">${escapeHtml(data.email)}</a></p>
+    <p style="margin-top:6px;">&copy; ${new Date().getFullYear()} ${escapeHtml(data.fullName)}</p>
+  </footer>
+</body>
+</html>`;
+    }
+
+    function renderPreview() {
+      els.previewFrame.srcdoc = generatePortfolioHTML(state);
+      const labelMap = {
+        oxford: "Royal Oxford",
+        minimal: "Modern Minimalist",
+        "dark-academia": "Dark Academia"
+      };
+      els.activeThemeLabel.textContent = "Theme: " + (labelMap[state.theme] || "Royal Oxford");
+    }
+
+    function syncInputs() {
+      els.fullName.value = state.fullName;
+      els.tagline.value = state.tagline;
+      els.location.value = state.location;
+      els.email.value = state.email;
+      els.photoUrl.value = state.photo.startsWith("data:") ? "" : state.photo;
+      els.bio.value = state.bio;
+      renderSkills();
+      renderProjects();
+      document.querySelectorAll(".theme-option").forEach((el) => {
+        el.classList.toggle("selected", el.dataset.theme === state.theme);
+      });
+      renderPreview();
+    }
+
+    function renderSkills() {
+      els.skillList.innerHTML = "";
+      state.skills.forEach((skill, idx) => {
+        const chip = document.createElement("span");
+        chip.className = "chip";
+        chip.innerHTML = `${escapeHtml(skill)} <button type="button" aria-label="Remove">&times;</button>`;
+        chip.querySelector("button").addEventListener("click", () => {
+          state.skills.splice(idx, 1);
+          renderSkills();
+          renderPreview();
+        });
+        els.skillList.appendChild(chip);
+      });
+    }
+
+    function renderProjects() {
+      els.projectList.innerHTML = "";
+      state.projects.forEach((proj, idx) => {
+        const card = document.createElement("div");
+        card.className = "card-editor";
+        card.innerHTML = `
+          <div class="card-editor-head">
+            <span>Project #${idx + 1}</span>
+            <button type="button" class="btn btn-danger">Remove</button>
+          </div>
+          <div class="field">
+            <label>Title</label>
+            <input type="text" data-key="title" value="${escapeHtml(proj.title)}" />
+          </div>
+          <div class="field">
+            <label>Description</label>
+            <textarea data-key="description">${escapeHtml(proj.description)}</textarea>
+          </div>
+          <div class="field" style="margin-bottom:0;">
+            <label>Link URL</label>
+            <input type="url" data-key="link" value="${escapeHtml(proj.link)}" />
+          </div>
+        `;
+        card.querySelector(".btn-danger").addEventListener("click", () => {
+          state.projects.splice(idx, 1);
+          renderProjects();
+          renderPreview();
+        });
+        card.querySelectorAll("input, textarea").forEach((input) => {
+          input.addEventListener("input", (e) => {
+            state.projects[idx][e.target.dataset.key] = e.target.value;
+            renderPreview();
+          });
+        });
+        els.projectList.appendChild(card);
+      });
+    }
+
+    // Tab switching
+    document.querySelectorAll(".tab-btn").forEach((btn) => {
+      btn.addEventListener("click", () => {
+        document.querySelectorAll(".tab-btn").forEach((b) => b.classList.remove("active"));
+        document.querySelectorAll(".tab-content").forEach((c) => c.classList.remove("active"));
+        btn.classList.add("active");
+        document.getElementById("tab-" + btn.dataset.tab).classList.add("active");
+      });
+    });
+
+    // Basic input listeners
+    ["fullName", "tagline", "location", "email", "bio"].forEach((key) => {
+      els[key].addEventListener("input", (e) => {
+        state[key] = e.target.value;
+        renderPreview();
+      });
+    });
+
+    els.photoUrl.addEventListener("input", (e) => {
+      state.photo = e.target.value.trim();
+      renderPreview();
+    });
+
+    els.photoUpload.addEventListener("change", (e) => {
+      const file = e.target.files[0];
+      if (!file) return;
+      const reader = new FileReader();
+      reader.onload = () => {
+        state.photo = reader.result;
+        renderPreview();
+      };
+      reader.readAsDataURL(file);
+    });
+
+    // Skills
+    els.addSkillBtn.addEventListener("click", () => {
+      const val = els.skillInput.value.trim();
+      if (!val) return;
+      state.skills.push(val);
+      els.skillInput.value = "";
+      renderSkills();
+      renderPreview();
+    });
+
+    els.skillInput.addEventListener("keydown", (e) => {
+      if (e.key === "Enter") {
+        e.preventDefault();
+        els.addSkillBtn.click();
+      }
+    });
+
+    // Projects
+    els.addProjectBtn.addEventListener("click", () => {
+      state.projects.push({
+        title: "New Project",
+        description: "Describe what you built and the technologies used.",
+        link: "#"
+      });
+      renderProjects();
+      renderPreview();
+    });
+
+    // Theme picker
+    document.querySelectorAll(".theme-option").forEach((opt) => {
+      opt.addEventListener("click", () => {
+        state.theme = opt.dataset.theme;
+        document.querySelectorAll(".theme-option").forEach((o) => o.classList.remove("selected"));
+        opt.classList.add("selected");
+        renderPreview();
+      });
+    });
+
+    // Reset & Download
+    els.resetBtn.addEventListener("click", () => {
+      state = structuredClone(defaultState);
+      els.photoUpload.value = "";
+      syncInputs();
+    });
+
+    els.downloadBtn.addEventListener("click", () => {
+      const blob = new Blob([generatePortfolioHTML(state)], { type: "text/html" });
+      const url = URL.createObjectURL(blob);
+      const a = document.createElement("a");
+      a.href = url;
+      a.download = "index.html";
+      a.click();
+      URL.revokeObjectURL(url);
+    });
+
+    syncInputs();
+  </script>
+</body>
+</html>
